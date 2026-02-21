@@ -1,5 +1,6 @@
-venv/
+# Large files
+data/prescriptions/
+*.pkl
+*.db
 __pycache__/
-*.pyc
-users.db
-.env
+venv/
