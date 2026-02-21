@@ -1,0 +1,148 @@
+/* static/style.css
+   Pink theme + flying tablet animation
+   Save this file and include it in your HTML:
+   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+*/
+
+:root{
+  --bg-top: #ffe6f0;
+  --bg-bottom: #ffd1e6;
+  --accent: #ff6fa7;
+  --muted: #6b6b6b;
+  --card-bg: rgba(255,255,255,0.85);
+}
+
+/* Page background gradient */
+html,body{
+  height:100%;
+  margin:0;
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+  color: #2b2b2b;
+  overflow-x: hidden;
+}
+
+/* container for content so pills animate behind */
+.main-container{
+  position: relative;
+  min-height: 100vh;
+  z-index: 10; /* keep above animated pills */
+  padding: 40px;
+  box-sizing: border-box;
+}
+
+/* card / form styles */
+.card{
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 18px 22px;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+  max-width: 920px;
+  margin: 0 auto 24px auto;
+}
+
+/* Title style */
+h1{
+  color: #b71c63;
+  margin: 0 0 8px 0;
+  font-size: 28px;
+}
+
+/* form controls */
+input[type="text"], input[type="file"], textarea {
+  width:100%;
+  padding:10px 12px;
+  border-radius:8px;
+  border:1px solid rgba(0,0,0,0.08);
+  margin-top:6px;
+  box-sizing:border-box;
+  font-size:14px;
+}
+
+/* buttons */
+button, .btn {
+  background: linear-gradient(90deg,var(--accent), #ff4e8c);
+  color:white;
+  padding:10px 16px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:600;
+  box-shadow:0 6px 18px rgba(255,111,150,0.18);
+}
+button:hover{ transform: translateY(-2px); }
+
+/* Alerts style (matching your template) */
+.alert { padding: 12px; margin: 10px 0; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); }
+.high { background: linear-gradient(90deg, #ffd6d6, #ffb3b3); border-left: 6px solid #ff5c5c; }
+.moderate { background: linear-gradient(90deg, #fff4d6, #fff0b3); border-left: 6px solid #ffbf4d; }
+.safe { background: linear-gradient(90deg, #e6ffef, #ccf7e6); border-left: 6px solid #27ae60; }
+
+/* ---------- Flying tablets background ---------- */
+
+/* Put this container near top of body. pills are absolutely positioned & animated */
+.pill-container {
+  position: fixed;
+  inset: 0;               /* cover whole viewport */
+  z-index: 1;             /* behind .main-container (which has z-index:10) */
+  pointer-events: none;   /* clicks pass through */
+  overflow: hidden;
+}
+
+/* Base pill */
+.pill {
+  position: absolute;
+  width: 80px;
+  height: 34px;
+  border-radius: 20px;
+  background: linear-gradient(90deg,#fff,#ffe6f0);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+  transform-origin: center;
+  opacity: 0.95;
+  display: block;
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,0.08));
+}
+
+/* stripe on pill (make it look like tablet) */
+.pill::after{
+  content: "";
+  position: absolute;
+  left: 10%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 70%;
+  height: 10px;
+  background: linear-gradient(90deg,#ffd6e6,#ff9fc3);
+  border-radius: 8px;
+  opacity: 0.9;
+}
+
+/* different colors/sizes */
+.pill.p1 { width: 120px; height: 46px; left: -20%; top: 10%; animation: floatAcross 22s linear infinite; transform: rotate(-12deg); }
+.pill.p2 { width: 90px;  height: 36px; left: 10%;  top: 40%; animation: floatAcross 18s linear infinite 2s; transform: rotate(6deg); }
+.pill.p3 { width: 70px;  height: 30px; left: 60%;  top: 15%; animation: floatAcross 26s linear infinite 4s; transform: rotate(-6deg); }
+.pill.p4 { width: 100px; height: 40px; left: 80%;  top: 55%; animation: floatAcross 20s linear infinite 1s; transform: rotate(14deg); }
+.pill.p5 { width: 60px;  height: 28px; left: 30%;  top: 75%; animation: floatAcross 24s linear infinite 3s; transform: rotate(-20deg); }
+.pill.p6 { width: 110px; height: 42px; left: 5%;   top: 65%; animation: floatAcross 30s linear infinite 5s; transform: rotate(10deg); }
+
+/* Keyframe: move left→right and up/down with subtle rotation */
+@keyframes floatAcross {
+  0%   { transform: translateX(-30vw) translateY(0) rotate(0deg); opacity:0; }
+  10%  { opacity:0.9; }
+  25%  { transform: translateX(10vw) translateY(-6vh) rotate(5deg); }
+  50%  { transform: translateX(40vw) translateY(4vh) rotate(-6deg); }
+  75%  { transform: translateX(70vw) translateY(-3vh) rotate(8deg); }
+  90%  { opacity:0.9; }
+  100% { transform: translateX(110vw) translateY(0) rotate(12deg); opacity:0; }
+}
+
+/* Make sure main content sits on top */
+.main-container{ z-index: 10; position: relative; }
+
+/* Small responsive tweaks */
+@media (max-width:800px){
+  .pill { display:block; opacity:0.8; }
+  .pill.p1, .pill.p4, .pill.p6 { display:none; } /* hide big pills on mobile */
+  h1 { font-size:20px; }
+  .card { margin: 12px; padding: 14px; }
+}

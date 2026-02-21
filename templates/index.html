@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MediMatch - Drug Interaction Alerts</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+  <style>
+    /* Remove fixed positioning for translate */
+    #google_translate_element {
+      display: inline-block;
+      margin-left: 10px;
+      vertical-align: middle;
+      font-size: 14px;
+    }
+
+    /* Decorative animated pills */
+    .pill-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .pill {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      position: absolute;
+      animation: float 6s infinite;
+      opacity: 0.7;
+    }
+    .p1 { background: #ff6b6b; left: 10%; animation-delay: 0s; }
+    .p2 { background: #feca57; left: 30%; animation-delay: 1s; }
+    .p3 { background: #48dbfb; left: 50%; animation-delay: 2s; }
+    .p4 { background: #1dd1a1; left: 70%; animation-delay: 3s; }
+    .p5 { background: #5f27cd; left: 85%; animation-delay: 4s; }
+    .p6 { background: #ff9ff3; left: 40%; animation-delay: 5s; }
+
+    @keyframes float {
+      0% { transform: translateY(100vh) scale(1); }
+      50% { transform: translateY(50vh) scale(1.2); }
+      100% { transform: translateY(-10vh) scale(1); }
+    }
+
+    .main-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 50px 20px;
+    }
+
+    .card {
+      background: #fff;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      max-width: 600px;
+      width: 100%;
+      position: relative;
+    }
+
+    form input[type="text"], form input[type="file"] {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    form button {
+      background: #1dd1a1;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      color: white;
+      cursor: pointer;
+    }
+
+    form button:hover {
+      background: #10ac84;
+    }
+
+    .alert {
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 5px;
+      color: #fff;
+    }
+    .alert.high { background: #e74c3c; }
+    .alert.moderate { background: #f39c12; }
+    .alert.safe { background: #2ecc71; }
+  </style>
+</head>
+<body>
+
+  <!-- Decorative animated pills -->
+  <div class="pill-container" aria-hidden="true">
+    <div class="pill p1"></div>
+    <div class="pill p2"></div>
+    <div class="pill p3"></div>
+    <div class="pill p4"></div>
+    <div class="pill p5"></div>
+    <div class="pill p6"></div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main-container">
+    <div class="card">
+      <!-- Heading + Translate widget inline -->
+      <h1 style="display:inline-block;">💊 MediMatch — Drug Interaction Alerts</h1>
+      <div id="google_translate_element" aria-label="Language translation widget"></div>
+
+      <form method="POST" action="{{ url_for('home') }}" enctype="multipart/form-data">
+        <label>Enter Medicines (comma-separated):</label><br>
+        <input type="text" name="manual" placeholder="paracetamol, warfarin"><br><br>
+
+        <label>Or Upload Prescription Image:</label><br>
+        <input type="file" name="file"><br><br>
+
+        <button type="submit">Check Interactions</button>
+      </form>
+
+      {% if text %}
+        <h3>📝 Extracted Text:</h3>
+        <p>{{ text }}</p>
+      {% endif %}
+
+      {% if text %}
+        <h3>💊 Detected Drugs:</h3>
+        <ul>
+          {% for drug in text.lower().split(',') %}
+            <li>{{ drug.strip() }}</li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+
+      {% if results %}
+        <h3>⚠️ Interaction Results:</h3>
+        {% for r in results %}
+          <div class="alert {% if r.severity == 'High' %}high{% elif r.severity == 'Moderate' %}moderate{% else %}safe{% endif %}">
+            <strong>{{ r.drug_1 }} + {{ r.drug_2 }}</strong> → {{ r.severity }}
+            <br>{{ r.explanation }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Google Translate script -->
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'en',
+        includedLanguages: 'en,hi,bn,te,mr,ta,ur,gu,kn,or,pa,ml,as,ne,sa',
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+      }, 'google_translate_element');
+    }
+  </script>
+  <script type="text/javascript"
+          src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit">
+  </script>
+
+</body>
+</html>
